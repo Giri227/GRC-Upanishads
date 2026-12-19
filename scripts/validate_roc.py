@@ -65,6 +65,7 @@ def main():
     roc = json.loads(ROC_PATH.read_text(encoding="utf-8"))
     controls = roc["controls"]
     today = datetime.date.today()
+    assessment_date = datetime.date.fromisoformat(roc["metadata"]["assessment_date"])
 
     live = {i["requirement"]: i for i in audit_auth_config() + audit_pan_leaks()}
     for single in (audit_payment_scripts(), audit_log_retention()):
@@ -87,7 +88,9 @@ def main():
             errors.append(f"Req {req}: missing evidence file '{c.get('evidence_ref')}'")
         if not str(c.get("verified_by", "")).strip():
             errors.append(f"Req {req}: missing verified_by")
-        if c.get("finding_id") and c["finding_id"] not in poam:
+        elif ".py" in str(c.get("verified_by", "")) and req not in live:
+            errors.append(f"Req {req}: verified_by names a script but no scanner returned this requirement")
+        if c.get("finding_id") and not re.search(rf"\b{re.escape(c['finding_id'])}\b", poam):
             errors.append(f"Req {req}: {c['finding_id']} is not in the POA&M")
 
         scan = live.get(req)
@@ -107,15 +110,23 @@ def main():
                     errors.append(f"Req {req}: CCW ID mismatch (ROC {ccw_id}, evidence {scan.get('ccw_id')})")
 
         if status == "Not in Place":
+            for k in ("finding_id", "finding_summary", "remediation_plan", "remediation_due_date", "evidence_ref"):
+                if not c.get(k):
+                    errors.append(f"Req {req}: Not in Place without {k}")
             due = c.get("remediation_due_date")
-            if not due:
-                errors.append(f"Req {req}: Not in Place without remediation_due_date")
-            else:
-                days = (datetime.date.fromisoformat(due) - today).days
-                if days < 0:
-                    errors.append(f"Finding {c.get('finding_id')} (Req {req}) is overdue ({due})")
-                elif days <= 7:
-                    warnings.append(f"Finding {c.get('finding_id')} (Req {req}) is due in {days} days")
+            if due:
+                try:
+                    due_date = datetime.date.fromisoformat(due)
+                except ValueError:
+                    errors.append(f"Req {req}: invalid remediation_due_date '{due}'")
+                else:
+                    if due_date <= assessment_date:
+                        errors.append(f"Req {req}: remediation_due_date ({due}) must be after assessment_date ({assessment_date})")
+                    days = (due_date - today).days
+                    if days < 0:
+                        errors.append(f"Finding {c.get('finding_id')} (Req {req}) is overdue ({due})")
+                    elif days <= 7:
+                        warnings.append(f"Finding {c.get('finding_id')} (Req {req}) is due in {days} days")
 
         if status == "In Place with CCW":
             ccw = c.get("ccw", {})
