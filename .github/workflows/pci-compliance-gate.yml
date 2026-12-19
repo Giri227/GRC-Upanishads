@@ -1,0 +1,29 @@
+name: PCI DSS v4.0.1 Compliance Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-roc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run scanners and the master ROC gate
+        run: |
+          python scripts/audit_auth_config.py
+          python scripts/audit_pan_leaks.py
+          python scripts/audit_payment_scripts.py
+          python scripts/audit_log_retention.py
+          python scripts/validate_roc.py

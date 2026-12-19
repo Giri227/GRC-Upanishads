@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self';">
+  <title>GRC-Upanishads · PCI DSS v4.0.1 ROC Console</title>
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="opsec"><strong>SYNTHETIC SIMULATION NOTICE:</strong> all topologies, logs and findings are sanitized synthetic data for a fictional payment aggregator (<em>UpanishadPay Technologies Pvt. Ltd.</em>). Requirement descriptions are paraphrased.</div>
+    <header>
+      <div class="brand">
+        <img src="./Images/upanishads-logo.jpg" alt="GRC-Upanishads logo">
+        <div>
+          <h1>GRC-Upanishads · PCI DSS v4.0.1 ROC Console</h1>
+          <p>UpanishadPay Technologies Pvt. Ltd. · PCI DSS v4.0.1 &amp; RBI card-on-file lab</p>
+        </div>
+      </div>
+      <button class="btn no-print" id="print-btn" type="button">Export ROC summary (PDF)</button>
+    </header>
+    <section class="kpis">
+      <div class="kpi"><div class="kpi-label">Requirements tested</div><div class="kpi-val" id="kpi-total">-</div><div class="kpi-sub" id="kpi-domains-sub">Loading...</div></div>
+      <div class="kpi"><div class="kpi-label">In Place</div><div class="kpi-val val-pass" id="kpi-pass">-</div><div class="kpi-sub" id="kpi-pass-sub">Loading...</div></div>
+      <div class="kpi"><div class="kpi-label">In Place with CCW</div><div class="kpi-val val-ccw" id="kpi-ccw">-</div><div class="kpi-sub" id="kpi-ccw-sub">Loading...</div></div>
+      <div class="kpi"><div class="kpi-label">Not in Place (open POA&amp;M)</div><div class="kpi-val val-fail" id="kpi-fail">-</div><div class="kpi-sub" id="kpi-fail-sub">Loading...</div></div>
+    </section>
+    <div class="card">
+      <div class="card-head">
+        <h2>Report on Compliance control matrix</h2>
+        <div class="filters no-print" id="filter-bar">
+          <button class="filter-btn active" data-filter="ALL" id="btn-all" type="button">All</button>
+          <button class="filter-btn" data-filter="In Place" type="button">In Place</button>
+          <button class="filter-btn" data-filter="In Place with CCW" type="button">With CCW</button>
+          <button class="filter-btn" data-filter="Not in Place" type="button">Not in Place</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Req ID</th><th>Domain</th><th>Requirement objective (paraphrased)</th><th>ROC status</th><th>Verification</th><th>Evidence / finding</th></tr></thead>
+          <tbody id="roc-tbody"><tr><td colspan="6" class="mono">Loading ./data/roc_findings.json...</td></tr></tbody>
+        </table>
+      </div>
+      <div class="scope-note" id="scope-note"></div>
+    </div>
+    <footer>
+      <div>Built by <strong>Giridhar Pai</strong> · PCI DSS v4.0.1 &amp; RBI card-on-file lab</div>
+      <div>
+        <a href="[https://github.com/Giri227/GRC-Upanishads](https://github.com/Giri227/GRC-Upanishads)" target="_blank" rel="noopener">GitHub repository</a> ·
+        <a href="[https://giri227.github.io/GRC-VEDA/](https://giri227.github.io/GRC-VEDA/)" target="_blank" rel="noopener">GRC-VEDA console</a>
+      </div>
+    </footer>
+  </div>
+  <script src="./assets/app.js"></script>
+</body>
+</html>

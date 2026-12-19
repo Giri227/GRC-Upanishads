@@ -1,0 +1,23 @@
+{
+  "ipe_metadata": {
+    "artifact_id": "EV-10.5-01",
+    "artifact_format": "Normalized JSON export of S3 bucket lifecycle configuration",
+    "system_of_record": "upanishadpay-cde-audit-logs-prod",
+    "extraction_command": "aws s3api get-bucket-lifecycle-configuration --bucket upanishadpay-cde-audit-logs-prod",
+    "captured_at_utc": "2026-12-18T17:35:00Z",
+    "classification": "Synthetic Simulation Data - PCI DSS v4.0.1 Lab"
+  },
+  "required_online_days": 92,
+  "required_total_days": 365,
+  "bucket_lifecycle_rules": [
+    {
+      "id": "cde-audit-log-retention",
+      "status": "Enabled",
+      "storage_class_online": "STANDARD",
+      "online_availability_days": 95,
+      "archive_transition_storage_class": null,
+      "archive_transition_days": null,
+      "expiration_days": 95
+    }
+  ]
+}

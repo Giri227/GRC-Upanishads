@@ -1,0 +1,122 @@
+{
+  "metadata": {
+    "entity": "UpanishadPay Technologies Pvt. Ltd. (Synthetic Simulation)",
+    "standard": "PCI DSS v4.0.1",
+    "assessment_date": "2026-12-18",
+    "scope_note": "Requirement 11.6.1 (payment page tamper alerting) is deliberately out of scope; Requirement 6.4.3 is checked for CSP presence and SRI on external scripts only."
+  },
+  "summary": {
+    "total_tested": 11,
+    "in_place": 8,
+    "in_place_with_ccw": 1,
+    "not_in_place": 2
+  },
+  "controls": [
+    {
+      "requirement": "1.2.1",
+      "domain": "CDE Network Segmentation",
+      "title": "Network security control configuration standards are defined and implemented",
+      "status": "In Place",
+      "verified_by": "manual review",
+      "finding_id": null,
+      "evidence_ref": "04-evidence/req-1.3.1_firewall_ruleset.json"
+    },
+    {
+      "requirement": "1.3.1",
+      "domain": "CDE Network Segmentation",
+      "title": "Inbound traffic to the CDE is limited to what is necessary; everything else is denied",
+      "status": "In Place",
+      "verified_by": "manual review",
+      "finding_id": null,
+      "evidence_ref": "04-evidence/req-1.3.1_firewall_ruleset.json"
+    },
+    {
+      "requirement": "1.3.2",
+      "domain": "CDE Network Segmentation",
+      "title": "Outbound traffic from the CDE is limited to what is necessary; everything else is denied",
+      "status": "In Place",
+      "verified_by": "manual review",
+      "finding_id": null,
+      "evidence_ref": "04-evidence/req-1.3.1_firewall_ruleset.json"
+    },
+    {
+      "requirement": "3.3.1",
+      "domain": "Account Data Protection",
+      "title": "Sensitive authentication data is not retained after authorization",
+      "status": "In Place",
+      "verified_by": "audit_pan_leaks.py",
+      "finding_id": null,
+      "evidence_ref": "04-evidence/req-3.5.1_sample_app_logs.txt"
+    },
+    {
+      "requirement": "3.5.1",
+      "domain": "Account Data Protection",
+      "title": "Stored PAN is rendered unreadable (tokens, or last four plus issuer only)",
+      "status": "In Place",
+      "verified_by": "audit_pan_leaks.py",
+      "finding_id": null,
+      "evidence_ref": "04-evidence/req-3.5.1_sample_app_logs.txt"
+    },
+    {
+      "requirement": "6.4.3",
+      "domain": "Payment Page Scripts",
+      "title": "Payment page scripts are authorized, inventoried and integrity-checked",
+      "status": "Not in Place",
+      "verified_by": "audit_payment_scripts.py",
+      "finding_id": "F-01",
+      "remediation_due_date": "2027-01-17",
+      "evidence_ref": "04-evidence/req-6.4.3_checkout_page.html"
+    },
+    {
+      "requirement": "8.3.4",
+      "domain": "Authentication and Lockout",
+      "title": "Invalid login attempts lock the user ID after at most 10 tries for at least 30 minutes",
+      "status": "In Place with CCW",
+      "verified_by": "audit_auth_config.py + validate_roc.py",
+      "finding_id": "F-02",
+      "ccw": {
+        "ccw_id": "CCW-8.3.4-01",
+        "worksheet_ref": "03-exceptions/appendix-c-compensating-controls.md",
+        "review_expiry_date": "2027-06-30"
+      },
+      "evidence_ref": "04-evidence/req-8.3.4_8.3.6_edge_router_auth.json"
+    },
+    {
+      "requirement": "8.3.6",
+      "domain": "Authentication and Lockout",
+      "title": "Passwords are at least 12 characters, or 8 where the system documents it cannot support 12",
+      "status": "In Place",
+      "verified_by": "audit_auth_config.py",
+      "finding_id": null,
+      "evidence_ref": "04-evidence/req-8.3.4_8.3.6_edge_router_auth.json"
+    },
+    {
+      "requirement": "8.4.2",
+      "domain": "Multi-Factor Authentication",
+      "title": "MFA is required for all non-console access into the CDE",
+      "status": "In Place",
+      "verified_by": "manual review",
+      "finding_id": null,
+      "evidence_ref": "04-evidence/req-8.4.2_8.5.1_mfa_config.json"
+    },
+    {
+      "requirement": "8.5.1",
+      "domain": "Multi-Factor Authentication",
+      "title": "MFA is configured against replay and bypass",
+      "status": "In Place",
+      "verified_by": "manual review",
+      "finding_id": null,
+      "evidence_ref": "04-evidence/req-8.4.2_8.5.1_mfa_config.json"
+    },
+    {
+      "requirement": "10.5.1",
+      "domain": "Audit Log Retention",
+      "title": "Audit log history is kept 12 months with the latest 3 months immediately available",
+      "status": "Not in Place",
+      "verified_by": "audit_log_retention.py",
+      "finding_id": "F-03",
+      "remediation_due_date": "2027-01-17",
+      "evidence_ref": "04-evidence/req-10.5.1_s3_log_lifecycle.json"
+    }
+  ]
+}

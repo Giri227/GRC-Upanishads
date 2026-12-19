@@ -1,0 +1,5 @@
+# IPE_METADATA: artifact_id=EV-3.5-01 | system=UpanishadPay-Checkout-API | command=kubectl logs deploy/payment-auth --tail=500 | captured=2026-12-18T17:20:00Z | classification=Synthetic Simulation Data
+2026-12-18T17:18:01Z INFO  txn_id=TXN9981201 stage=TOKENIZE merchant_id=M_BLR_044 network_token=tok_rbi_coft_8f92a1c4 status=AUTHORIZED
+2026-12-18T17:18:14Z INFO  txn_id=TXN9981202 stage=SETTLED pan_last4=1111 issuer=HDFC_BANK sad_purged=true cvv_retained=false
+2026-12-18T17:19:02Z INFO  txn_id=TXN9981203 stage=SETTLEMENT network_token=tok_rbi_coft_3d77e0b9 amount_inr=1499.00 status=CAPTURED
+2026-12-18T17:19:40Z INFO  txn_id=TXN9981204 stage=PURGE guest_cof_purged=true purge_deadline=T+4

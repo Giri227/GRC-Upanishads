@@ -1,0 +1,28 @@
+{
+  "ipe_metadata": {
+    "artifact_id": "EV-8.4-01",
+    "artifact_format": "Normalized JSON export of Okta CDE access policy",
+    "system_of_record": "UpanishadPay identity provider (Okta)",
+    "extraction_command": "okta api /api/v1/policies?type=ACCESS_POLICY",
+    "captured_at_utc": "2026-12-18T17:32:00Z",
+    "classification": "Synthetic Simulation Data - PCI DSS v4.0.1 Lab"
+  },
+  "protected_applications": [
+    "aws-cde-console-prod",
+    "bastion-ssh-blr-01",
+    "ssh-ca-issuer.upanishadpay.example"
+  ],
+  "mfa_enforcement": {
+    "non_console_cde_access_required": true,
+    "remote_access_cde_required": true,
+    "ssh_ca_cert_issuance_mfa_required": true,
+    "admin_bypass_allowed": false,
+    "allowed_factors": [
+      "FIDO2_WEBAUTHN",
+      "TOTP_RFC6238"
+    ],
+    "replay_protection_enabled": true,
+    "totp_window_seconds": 30,
+    "require_all_factors_before_grant": true
+  }
+}

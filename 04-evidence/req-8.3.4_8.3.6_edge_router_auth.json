@@ -1,0 +1,37 @@
+{
+  "ipe_metadata": {
+    "artifact_id": "EV-8.3-01",
+    "artifact_format": "Normalized JSON export of edge gateway authentication settings",
+    "system_of_record": "cde-gw-blr-01 (EdgeGW-400-Legacy, EdgeOS-4.2.1-LTS, 172.16.10.254/32)",
+    "extraction_command": "ssh cde-gw-blr-01 'show system login; show service ssh; show service gui'",
+    "captured_at_utc": "2026-12-18T17:28:00Z",
+    "classification": "Synthetic Simulation Data - PCI DSS v4.0.1 Lab"
+  },
+  "password_policy": {
+    "supports_12_char_password": false,
+    "vendor_limitation_ref": "Vendor Hardware Advisory KB-4092",
+    "min_length": 8,
+    "require_alphabetic": true,
+    "require_numeric": true
+  },
+  "lockout_policy": {
+    "max_failed_attempts": 0,
+    "lockout_duration_minutes": 0
+  },
+  "ssh_config": {
+    "password_authentication": false,
+    "kbd_interactive": false,
+    "pubkey_authentication": true,
+    "trusted_user_ca_keys_enforced": true,
+    "cert_max_ttl_hours": 4,
+    "https_mgmt_enabled": false
+  },
+  "ccw_id": "CCW-8.3.4-01",
+  "validation_test_record": {
+    "test_id": "EV-8.3-02",
+    "executed_at_utc": "2026-12-18T17:30:00Z",
+    "executed_from": "10.20.99.10/32",
+    "command": "ssh -o PreferredAuthentications=password 172.16.10.254",
+    "result": "Permission denied (publickey)"
+  }
+}

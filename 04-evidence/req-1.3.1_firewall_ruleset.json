@@ -1,0 +1,293 @@
+{
+  "ipe_metadata": {
+    "artifact_id": "EV-1.3-01",
+    "artifact_format": "Normalized JSON export of AWS VPC security groups, stateless NACLs and the on-premises edge gateway ACL",
+    "system_of_record": "UpanishadPay hybrid CDE (AWS vpc-cde-ap-south-1 + Bengaluru DX cage cde-gw-blr-01)",
+    "extraction_command": "aws ec2 describe-security-groups && aws ec2 describe-network-acls && ssh cde-gw-blr-01 'show access-lists mgmt-in'",
+    "captured_at_utc": "2026-12-18T17:15:00Z",
+    "classification": "Synthetic Simulation Data - PCI DSS v4.0.1 Lab"
+  },
+  "network_topology": {
+    "cde_aws_vpc_subnet": "10.20.1.0/24",
+    "admin_bastion_subnet": "10.20.99.0/24",
+    "admin_bastion_host": "10.20.99.10/32",
+    "ssh_ca_issuer_host": "10.20.99.20/32",
+    "kms_vpc_endpoint": "10.20.99.30/32",
+    "admin_paw_subnet": "10.20.98.0/24",
+    "bengaluru_dx_cage_subnet": "172.16.10.0/24",
+    "edge_gateway_mgmt_ip": "172.16.10.254/32",
+    "okta_tenant_endpoint": "203.0.113.50/32",
+    "corporate_wifi_subnet": "10.99.0.0/16"
+  },
+  "aws_security_groups": {
+    "stateful_default_behavior": "ALLOW_LIST_ONLY_IMPLICIT_DENY_ALL",
+    "inbound_allow_rules": [
+      {
+        "rule_id": "SG-IN-01",
+        "source": "0.0.0.0/0",
+        "protocol": "TCP",
+        "port": 443,
+        "target": "ALB-Checkout-WAF"
+      },
+      {
+        "rule_id": "SG-IN-02",
+        "source": "10.20.98.0/24",
+        "protocol": "TCP",
+        "port": 22,
+        "target": "10.20.99.10/32"
+      },
+      {
+        "rule_id": "SG-IN-03",
+        "source": "10.20.98.0/24",
+        "protocol": "TCP",
+        "port": 443,
+        "target": "10.20.99.20/32"
+      }
+    ],
+    "outbound_allow_rules": [
+      {
+        "rule_id": "SG-OUT-01",
+        "destination": "198.51.100.10/32",
+        "protocol": "TCP",
+        "port": 443,
+        "purpose": "Acquirer authorization endpoint"
+      },
+      {
+        "rule_id": "SG-OUT-02",
+        "destination": "172.16.10.254/32",
+        "protocol": "TCP",
+        "port": 22,
+        "purpose": "Bastion SSH to Bengaluru edge gateway"
+      },
+      {
+        "rule_id": "SG-OUT-03",
+        "destination": "10.20.99.30/32",
+        "protocol": "TCP",
+        "port": 443,
+        "purpose": "SSH CA to KMS VPC endpoint (same subnet)"
+      },
+      {
+        "rule_id": "SG-OUT-04",
+        "destination": "203.0.113.50/32",
+        "protocol": "TCP",
+        "port": 443,
+        "purpose": "SSH CA to Okta tenant for MFA token validation"
+      }
+    ]
+  },
+  "aws_network_acl_stateless": [
+    {
+      "network_acl_id": "nacl-cde-01",
+      "associated_subnet": "10.20.1.0/24",
+      "rule_number": "50",
+      "direction": "INGRESS",
+      "source": "10.99.0.0/16",
+      "destination": "10.20.1.0/24",
+      "protocol": "ALL",
+      "port_range": "ALL",
+      "action": "DENY"
+    },
+    {
+      "network_acl_id": "nacl-cde-01",
+      "associated_subnet": "10.20.1.0/24",
+      "rule_number": "100",
+      "direction": "INGRESS",
+      "source": "0.0.0.0/0",
+      "destination": "10.20.1.0/24",
+      "protocol": "TCP",
+      "port_range": "443",
+      "action": "ALLOW"
+    },
+    {
+      "network_acl_id": "nacl-cde-01",
+      "associated_subnet": "10.20.1.0/24",
+      "rule_number": "110",
+      "direction": "INGRESS",
+      "source": "198.51.100.10/32",
+      "destination": "10.20.1.0/24",
+      "protocol": "TCP",
+      "port_range": "1024-65535",
+      "action": "ALLOW"
+    },
+    {
+      "network_acl_id": "nacl-cde-01",
+      "associated_subnet": "10.20.1.0/24",
+      "rule_number": "*",
+      "direction": "INGRESS",
+      "source": "0.0.0.0/0",
+      "destination": "10.20.1.0/24",
+      "protocol": "ALL",
+      "port_range": "ALL",
+      "action": "DENY"
+    },
+    {
+      "network_acl_id": "nacl-cde-01",
+      "associated_subnet": "10.20.1.0/24",
+      "rule_number": "110",
+      "direction": "EGRESS",
+      "source": "10.20.1.0/24",
+      "destination": "198.51.100.10/32",
+      "protocol": "TCP",
+      "port_range": "443",
+      "action": "ALLOW"
+    },
+    {
+      "network_acl_id": "nacl-cde-01",
+      "associated_subnet": "10.20.1.0/24",
+      "rule_number": "120",
+      "direction": "EGRESS",
+      "source": "10.20.1.0/24",
+      "destination": "0.0.0.0/0",
+      "protocol": "TCP",
+      "port_range": "1024-65535",
+      "action": "ALLOW"
+    },
+    {
+      "network_acl_id": "nacl-cde-01",
+      "associated_subnet": "10.20.1.0/24",
+      "rule_number": "*",
+      "direction": "EGRESS",
+      "source": "10.20.1.0/24",
+      "destination": "0.0.0.0/0",
+      "protocol": "ALL",
+      "port_range": "ALL",
+      "action": "DENY"
+    },
+    {
+      "network_acl_id": "nacl-admin-01",
+      "associated_subnet": "10.20.99.0/24",
+      "rule_number": "90",
+      "direction": "INGRESS",
+      "source": "10.20.98.0/24",
+      "destination": "10.20.99.10/32",
+      "protocol": "TCP",
+      "port_range": "22",
+      "action": "ALLOW"
+    },
+    {
+      "network_acl_id": "nacl-admin-01",
+      "associated_subnet": "10.20.99.0/24",
+      "rule_number": "95",
+      "direction": "INGRESS",
+      "source": "10.20.98.0/24",
+      "destination": "10.20.99.20/32",
+      "protocol": "TCP",
+      "port_range": "443",
+      "action": "ALLOW"
+    },
+    {
+      "network_acl_id": "nacl-admin-01",
+      "associated_subnet": "10.20.99.0/24",
+      "rule_number": "110",
+      "direction": "INGRESS",
+      "source": "172.16.10.254/32",
+      "destination": "10.20.99.10/32",
+      "protocol": "TCP",
+      "port_range": "1024-65535",
+      "action": "ALLOW"
+    },
+    {
+      "network_acl_id": "nacl-admin-01",
+      "associated_subnet": "10.20.99.0/24",
+      "rule_number": "115",
+      "direction": "INGRESS",
+      "source": "203.0.113.50/32",
+      "destination": "10.20.99.20/32",
+      "protocol": "TCP",
+      "port_range": "1024-65535",
+      "action": "ALLOW"
+    },
+    {
+      "network_acl_id": "nacl-admin-01",
+      "associated_subnet": "10.20.99.0/24",
+      "rule_number": "*",
+      "direction": "INGRESS",
+      "source": "0.0.0.0/0",
+      "destination": "10.20.99.0/24",
+      "protocol": "ALL",
+      "port_range": "ALL",
+      "action": "DENY"
+    },
+    {
+      "network_acl_id": "nacl-admin-01",
+      "associated_subnet": "10.20.99.0/24",
+      "rule_number": "100",
+      "direction": "EGRESS",
+      "source": "10.20.99.10/32",
+      "destination": "172.16.10.254/32",
+      "protocol": "TCP",
+      "port_range": "22",
+      "action": "ALLOW"
+    },
+    {
+      "network_acl_id": "nacl-admin-01",
+      "associated_subnet": "10.20.99.0/24",
+      "rule_number": "120",
+      "direction": "EGRESS",
+      "source": "10.20.99.10/32",
+      "destination": "10.20.98.0/24",
+      "protocol": "TCP",
+      "port_range": "1024-65535",
+      "action": "ALLOW"
+    },
+    {
+      "network_acl_id": "nacl-admin-01",
+      "associated_subnet": "10.20.99.0/24",
+      "rule_number": "125",
+      "direction": "EGRESS",
+      "source": "10.20.99.20/32",
+      "destination": "10.20.98.0/24",
+      "protocol": "TCP",
+      "port_range": "1024-65535",
+      "action": "ALLOW"
+    },
+    {
+      "network_acl_id": "nacl-admin-01",
+      "associated_subnet": "10.20.99.0/24",
+      "rule_number": "130",
+      "direction": "EGRESS",
+      "source": "10.20.99.20/32",
+      "destination": "203.0.113.50/32",
+      "protocol": "TCP",
+      "port_range": "443",
+      "action": "ALLOW"
+    },
+    {
+      "network_acl_id": "nacl-admin-01",
+      "associated_subnet": "10.20.99.0/24",
+      "rule_number": "*",
+      "direction": "EGRESS",
+      "source": "10.20.99.0/24",
+      "destination": "0.0.0.0/0",
+      "protocol": "ALL",
+      "port_range": "ALL",
+      "action": "DENY"
+    }
+  ],
+  "onprem_edge_gateway_acl": {
+    "device_id": "cde-gw-blr-01",
+    "mgmt_interface": "172.16.10.254/32",
+    "rules": [
+      {
+        "seq": 10,
+        "source": "10.20.99.10/32",
+        "destination": "172.16.10.254/32",
+        "protocol": "TCP",
+        "ports": [
+          "22"
+        ],
+        "action": "PERMIT"
+      },
+      {
+        "seq": 999,
+        "source": "0.0.0.0/0",
+        "destination": "172.16.10.254/32",
+        "protocol": "ALL",
+        "ports": [
+          "ALL"
+        ],
+        "action": "DENY_ALL"
+      }
+    ]
+  }
+}
