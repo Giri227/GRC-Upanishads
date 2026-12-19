@@ -33,6 +33,7 @@ function evidenceCell(c) {
   if (c.ccw && c.ccw.ccw_id) td.appendChild(el("span", "chip chip-ccw", c.ccw.ccw_id));
   const btn = el("button", "detail-btn no-print", "Details");
   btn.type = "button";
+  btn.setAttribute("aria-expanded", "false");
   td.appendChild(btn);
   return td;
 }
@@ -55,7 +56,20 @@ function detailRow(c) {
     facts.push(["CCW worksheet", c.ccw.worksheet_ref]);
   }
   const dl = el("dl", "facts");
-  facts.forEach(([k, v]) => { dl.appendChild(el("dt", null, k)); dl.appendChild(el("dd", "mono", v)); });
+  facts.forEach(([k, v]) => {
+    dl.appendChild(el("dt", null, k));
+    if (k === "CCW worksheet") {
+      const dd = el("dd", "mono");
+      const link = el("a", "ev-link", v);
+      link.href = REPO_BLOB + v;
+      link.target = "_blank";
+      link.rel = "noopener";
+      dd.appendChild(link);
+      dl.appendChild(dd);
+    } else {
+      dl.appendChild(el("dd", "mono", v));
+    }
+  });
   const pre = el("pre", "evidence-pre", "Open to load evidence...");
   pre.dataset.ref = c.evidence_ref;
   td.append(dl, el("div", "ev-title", "Evidence content"), pre);
@@ -97,7 +111,7 @@ function renderFindings(controls) {
     card.append(head, el("div", null, c.title));
     if (c.finding_summary) card.appendChild(el("p", "muted", c.finding_summary));
     if (c.remediation_due_date) card.appendChild(el("div", "mono", "Due: " + c.remediation_due_date));
-    if (c.ccw) card.appendChild(el("div", "mono", "CCW: " + c.ccw.ccw_id + " (exp " + c.ccw.review_expiry_date + ")"));
+    if (c.ccw) card.appendChild(el("div", "mono", "Closed via CCW (" + c.ccw.ccw_id + "), review by " + c.ccw.review_expiry_date));
     list.appendChild(card);
   });
 }
@@ -157,6 +171,7 @@ document.getElementById("roc-tbody").addEventListener("click", e => {
   if (!btn) return;
   const detail = btn.closest("tr").nextElementSibling;
   detail.hidden = !detail.hidden;
+  btn.setAttribute("aria-expanded", String(!detail.hidden));
   if (!detail.hidden) loadEvidence(detail.querySelector(".evidence-pre"));
 });
 
