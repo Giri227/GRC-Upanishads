@@ -64,6 +64,8 @@
       "status": "Not in Place",
       "verified_by": "audit_payment_scripts.py",
       "finding_id": "F-01",
+      "finding_summary": "Checkout page (EV-6.4.3-01) has no Content-Security-Policy and loads https://analytics.vendor-metrics.example/tag.js without an SRI hash.",
+      "remediation_plan": "Remove the script or pin an sha384 SRI hash, enforce a strict CSP header, and record a script inventory with business justification.",
       "remediation_due_date": "2027-01-17",
       "evidence_ref": "04-evidence/req-6.4.3_checkout_page.html"
     },
@@ -74,6 +76,8 @@
       "status": "In Place with CCW",
       "verified_by": "audit_auth_config.py + validate_roc.py",
       "finding_id": "F-02",
+      "finding_summary": "Edge gateway cde-gw-blr-01 has no native lockout (max_failed_attempts=0) due to hardware limitation (Vendor Advisory KB-4092).",
+      "remediation_plan": "Maintain CCW-8.3.4-01 (bastion-only SSH, password login disabled, 4-hour Okta-MFA-gated certificates) and replace the gateway by 2027-06-30.",
       "ccw": {
         "ccw_id": "CCW-8.3.4-01",
         "worksheet_ref": "03-exceptions/appendix-c-compensating-controls.md",
@@ -115,6 +119,8 @@
       "status": "Not in Place",
       "verified_by": "audit_log_retention.py",
       "finding_id": "F-03",
+      "finding_summary": "Audit log bucket (EV-10.5-01) expires logs at 95 days with no archive transition instead of keeping them 365 days.",
+      "remediation_plan": "Transition logs from STANDARD to GLACIER_IR at day 95 and set expiration_days to 366.",
       "remediation_due_date": "2027-01-17",
       "evidence_ref": "04-evidence/req-10.5.1_s3_log_lifecycle.json"
     }

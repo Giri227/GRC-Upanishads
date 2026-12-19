@@ -13,6 +13,66 @@ function cell(text, className) {
   return td;
 }
 
+const REPO_BLOB = "https://github.com/Giri227/GRC-Upanishads/blob/main/";
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+function evidenceCell(c) {
+  const td = el("td", "mono");
+  const a = el("a", "ev-link", c.evidence_ref.split("/").pop());
+  a.href = REPO_BLOB + c.evidence_ref;
+  a.target = "_blank";
+  a.rel = "noopener";
+  td.appendChild(a);
+  if (c.finding_id) td.appendChild(el("span", "chip", c.finding_id));
+  if (c.ccw && c.ccw.ccw_id) td.appendChild(el("span", "chip chip-ccw", c.ccw.ccw_id));
+  const btn = el("button", "detail-btn no-print", "Details");
+  btn.type = "button";
+  td.appendChild(btn);
+  return td;
+}
+
+function detailRow(c) {
+  const tr = el("tr", "detail-row");
+  tr.hidden = true;
+  const td = el("td");
+  td.colSpan = 6;
+  const facts = [
+    ["Requirement", c.requirement + " · " + c.title],
+    ["Verified by", c.verified_by],
+    ["Evidence file", c.evidence_ref]
+  ];
+  if (c.finding_id) facts.push(["Finding", c.finding_id + (c.finding_summary ? " — " + c.finding_summary : "")]);
+  if (c.remediation_due_date) facts.push(["Remediation due", c.remediation_due_date]);
+  if (c.remediation_plan) facts.push(["Remediation plan", c.remediation_plan]);
+  if (c.ccw) {
+    facts.push(["CCW", c.ccw.ccw_id + " · review expires " + c.ccw.review_expiry_date]);
+    facts.push(["CCW worksheet", c.ccw.worksheet_ref]);
+  }
+  const dl = el("dl", "facts");
+  facts.forEach(([k, v]) => { dl.appendChild(el("dt", null, k)); dl.appendChild(el("dd", "mono", v)); });
+  const pre = el("pre", "evidence-pre", "Open to load evidence...");
+  pre.dataset.ref = c.evidence_ref;
+  td.append(dl, el("div", "ev-title", "Evidence content"), pre);
+  tr.appendChild(td);
+  return tr;
+}
+
+function loadEvidence(pre) {
+  if (pre.dataset.loaded) return;
+  pre.dataset.loaded = "1";
+  pre.textContent = "Loading...";
+  fetch("./" + pre.dataset.ref)
+    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+    .then(t => { pre.textContent = t.length > 6000 ? t.slice(0, 6000) + "\n... (truncated, open on GitHub for full file)" : t; })
+    .catch(e => { pre.textContent = "Could not load evidence (" + e.message + ")"; delete pre.dataset.loaded; });
+}
+
 function renderRows(filter) {
   const tbody = document.getElementById("roc-tbody");
   tbody.textContent = "";
@@ -20,16 +80,25 @@ function renderRows(filter) {
   rows.forEach(c => {
     const tr = document.createElement("tr");
     const tdStatus = document.createElement("td");
-    const span = document.createElement("span");
-    span.className = badgeClass(c.status);
-    span.textContent = c.status;
+    const span = el("span", badgeClass(c.status), c.status);
     tdStatus.appendChild(span);
-    const notes = [c.evidence_ref];
-    if (c.finding_id) notes.push("Finding: " + c.finding_id);
-    if (c.ccw && c.ccw.ccw_id) notes.push("CCW: " + c.ccw.ccw_id + " (exp " + c.ccw.review_expiry_date + ")");
-    if (c.remediation_due_date) notes.push("Due: " + c.remediation_due_date);
-    tr.append(cell(c.requirement, "mono req-cell"), cell(c.domain), cell(c.title), tdStatus, cell(c.verified_by, "mono"), cell(notes.join(" · "), "mono"));
-    tbody.appendChild(tr);
+    tr.append(cell(c.requirement, "mono req-cell"), cell(c.domain), cell(c.title), tdStatus, cell(c.verified_by, "mono"), evidenceCell(c));
+    tbody.append(tr, detailRow(c));
+  });
+}
+
+function renderFindings(controls) {
+  const list = document.getElementById("findings-list");
+  list.textContent = "";
+  controls.filter(c => c.finding_id).forEach(c => {
+    const card = el("div", "finding");
+    const head = el("div", "finding-head");
+    head.append(el("strong", "mono", c.finding_id + " · Req " + c.requirement), el("span", badgeClass(c.status), c.status));
+    card.append(head, el("div", null, c.title));
+    if (c.finding_summary) card.appendChild(el("p", "muted", c.finding_summary));
+    if (c.remediation_due_date) card.appendChild(el("div", "mono", "Due: " + c.remediation_due_date));
+    if (c.ccw) card.appendChild(el("div", "mono", "CCW: " + c.ccw.ccw_id + " (exp " + c.ccw.review_expiry_date + ")"));
+    list.appendChild(card);
   });
 }
 
@@ -63,6 +132,7 @@ async function initRoc() {
     updateKpis(allControls);
     if (data.metadata && data.metadata.scope_note) setText("scope-note", "Scope boundary: " + data.metadata.scope_note);
     renderRows("ALL");
+    renderFindings(allControls);
   } catch (err) {
     const tbody = document.getElementById("roc-tbody");
     tbody.textContent = "";
@@ -80,6 +150,14 @@ document.getElementById("filter-bar").addEventListener("click", e => {
   document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
   e.target.classList.add("active");
   renderRows(e.target.dataset.filter);
+});
+
+document.getElementById("roc-tbody").addEventListener("click", e => {
+  const btn = e.target.closest(".detail-btn");
+  if (!btn) return;
+  const detail = btn.closest("tr").nextElementSibling;
+  detail.hidden = !detail.hidden;
+  if (!detail.hidden) loadEvidence(detail.querySelector(".evidence-pre"));
 });
 
 initRoc();
